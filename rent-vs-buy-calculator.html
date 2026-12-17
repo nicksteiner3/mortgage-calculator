@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rent vs Buy Calculator: Estimate the Cost of Each Choice</title>
+  <meta name="description" content="Compare the estimated net cost of renting and buying over the years you plan to stay. Adjust price, rent, rate, appreciation, and closing and selling costs." />
+  <link rel="canonical" href="https://mortgagemathhelper.com/rent-vs-buy-calculator.html" />
+  <style>
+    :root { --brand: #1a56db; --brand-dark: #1e3a8a; --ink: #1f2933; --muted: #5f6b76; --bg: #f0f5ff; --card: #ffffff; --soft: #e8f0fe; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.65; }
+    header { background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color: #fff; padding: 16px 24px; font-weight: 600; box-shadow: 0 2px 10px rgba(26,86,219,.25); }
+    header a { color: #fff; text-decoration: none; }
+    main { max-width: 760px; margin: 32px auto; padding: 0 20px; }
+    .card { background: var(--card); border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 24px; }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.35rem; margin: 0 0 12px; }
+    p { margin: 0 0 14px; color: var(--ink); }
+    .lede { font-size: 1.1rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e5e9e7; }
+    th { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.highlight td { font-weight: 600; color: var(--brand); }
+    .cta { display: inline-block; background: var(--brand); color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    footer { max-width: 760px; margin: 0 auto 40px; padding: 0 20px; font-size: .85rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-bottom: 18px; }
+    .grid label { display: block; font-size: .9rem; color: var(--muted); }
+    .grid input, .grid select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: inherit; color: var(--ink); border: 1px solid #cfd8e3; border-radius: 6px; background: #fff; }
+    button.cta { border: 0; font: inherit; cursor: pointer; }
+    #result { margin-top: 20px; padding: 16px 18px; border-radius: 8px; background: var(--soft); }
+    #result:empty { display: none; }
+    #result .error { color: #b42318; margin: 0; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3801472094935348" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <header><a href="/" style="color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="32" height="32" />Mortgage Calculator</a></header>
+  <main>
+    <div class="card">
+      <h1>Rent vs Buy Calculator</h1>
+      <p class="lede">Estimate the net cost of renting and buying over the number of years you plan to stay. Change the inputs, click Compare, and see which path costs less under your assumptions.</p>
+    </div>
+
+    <div class="card">
+      <h2>Your assumptions</h2>
+      <form id="calc" novalidate>
+        <div class="grid">
+          <label>Home price ($)<input id="price" type="number" value="400000" min="1" step="any" /></label>
+          <label>Down payment (%)<input id="down" type="number" value="10" min="0" max="99.9" step="any" /></label>
+          <label>Mortgage rate (%)<input id="rate" type="number" value="6.5" min="0" step="any" /></label>
+          <label>Loan term (years)
+            <select id="term">
+              <option value="15">15</option>
+              <option value="20">20</option>
+              <option value="30" selected>30</option>
+            </select>
+          </label>
+          <label>Monthly rent ($)<input id="rent" type="number" value="2400" min="0" step="any" /></label>
+          <label>Annual rent increase (%)<input id="rentInc" type="number" value="3" min="0" step="any" /></label>
+          <label>Annual home price appreciation (%)<input id="appr" type="number" value="3" step="any" /></label>
+          <label>Property tax (% of home value per year)<input id="tax" type="number" value="1.1" min="0" step="any" /></label>
+          <label>Annual home insurance ($)<input id="ins" type="number" value="1800" min="0" step="any" /></label>
+          <label>Annual maintenance (% of home value)<input id="maint" type="number" value="1" min="0" step="any" /></label>
+          <label>Closing costs at purchase (% of price)<input id="closing" type="number" value="3" min="0" step="any" /></label>
+          <label>Selling costs (% of sale price)<input id="sell" type="number" value="6" min="0" step="any" /></label>
+          <label>Years you plan to stay<input id="stay" type="number" value="7" min="1" max="60" step="1" /></label>
+          <label>Annual return on money you would otherwise invest (%)<input id="ret" type="number" value="5" min="0" step="any" /></label>
+        </div>
+        <button type="submit" class="cta">Compare</button>
+      </form>
+      <div id="result" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>How this estimate works</h2>
+      <p>Loan amount P = price × (1 − down %). Monthly rate r = annual rate ÷ 12. Number of payments n = term × 12. Monthly principal and interest M = P × r ÷ (1 − (1 + r)<sup>−n</sup>), or P ÷ n if the rate is zero.</p>
+      <p>For each year y of the stay, the home is worth price × (1 + appreciation)<sup>y</sup>. Property tax and maintenance are percentages of that year's value. Insurance is a flat yearly amount. Principal and interest are paid for 12 months a year, stopping once n payments have been made.</p>
+      <p><strong>Buy net cost</strong> = down payment + closing costs + all housing costs over the stay − (sale price − selling costs − remaining loan balance). The sale price is price × (1 + appreciation)<sup>stay</sup>. The remaining balance after k = stay × 12 payments is P(1 + r)<sup>k</sup> − M((1 + r)<sup>k</sup> − 1) ÷ r, or zero once k ≥ n.</p>
+      <p><strong>Rent net cost</strong> = all rent over the stay − investment gains. Rent in year y is monthly rent × 12 × (1 + rent increase)<sup>y−1</sup>. Investment gains = (down payment + closing costs) × ((1 + return)<sup>stay</sup> − 1).</p>
+      <p>The lower net cost is the cheaper option. Results are rounded to whole dollars.</p>
+      <p><strong>Assumptions and limits:</strong> this is a simplified model. It ignores tax deductions, opportunity costs beyond the down payment and closing costs, and any price changes that differ from the assumed appreciation. Results are very sensitive to appreciation and to the length of the stay.</p>
+    </div>
+
+    <div class="card">
+      <h2>How renting and buying compare</h2>
+      <p>Renting and buying are often framed as paying a landlord versus paying a lender. The real comparison is more involved. A renter pays rent, and any money not spent on housing can be saved or invested. A buyer pays a mortgage payment and the costs of owning the home, plus upfront costs at purchase. In return, the buyer ends up with a home whose value can rise or fall, and with a loan balance that is settled when the home is sold.</p>
+      <p>This calculator compares both paths over the same number of years, which the page calls the stay. For each path it adds up the cash spent, subtracts what comes back, and reports one net cost. The lower figure is the path that cost less under your assumptions. It is a planning tool, not a forecast, and the answer can shift a great deal when any single input changes.</p>
+    </div>
+
+    <div class="card">
+      <h2>Costs people miss when buying</h2>
+      <p>Many buyers focus on the monthly mortgage payment and overlook the rest. Several costs are easy to underestimate:</p>
+      <ul>
+        <li><strong>Closing costs.</strong> Lender fees, title work, appraisal, and prepaid items are usually paid at purchase. The calculator uses 3% of price by default. You can check typical ranges in our <a href="/mortgage-closing-costs.html">closing costs guide</a>.</li>
+        <li><strong>Selling costs.</strong> Agent commissions, transfer taxes, and seller concessions can take a meaningful share of the sale price. The default here is 6%.</li>
+        <li><strong>Property tax.</strong> This is charged every year as a percentage of the home's value, and it usually rises as the value rises.</li>
+        <li><strong>Home insurance.</strong> An annual cost that does not go away when the loan balance falls. This model holds it flat.</li>
+        <li><strong>Maintenance.</strong> Roofs, heating systems, plumbing, and appliances wear out over time. A yearly allowance of 1% of value is a common starting point, but older homes may need more.</li>
+        <li><strong>Opportunity cost of the down payment.</strong> Money used for a <a href="/how-much-down-payment.html">down payment</a> could have been invested instead. Over several years, the growth that money might have earned is a real cost, even though it never appears on a bill.</li>
+      </ul>
+      <p>Renters have costs too, such as renter's insurance and annual rent increases. The rent growth input covers the second of these.</p>
+    </div>
+
+    <div class="card">
+      <h2>Why the length of the stay matters</h2>
+      <p>The most important input is often how long you plan to stay. Buying carries large one-time costs at both ends: closing costs when you buy and selling costs when you sell. In a short stay, those costs are spread over fewer years, so each year carries more of them. Renting has no comparable one-time charge at the start or the end.</p>
+      <p>For that reason, short stays often favor renting in this model. As the stay gets longer, the one-time costs are spread over more years, and appreciation and loan paydown have more time to add up. The point where the two net costs cross is sometimes called the break-even point. The calculator does not report a break-even year directly, but you can find one by changing the stay one year at a time and watching where the lower option switches.</p>
+      <p>Because the result depends heavily on the stay, test several lengths, such as 3, 5, 7, and 10 years, before drawing a conclusion. A single stay length can hide how close the two options really are.</p>
+    </div>
+
+    <div class="card">
+      <h2>How the assumptions change the result</h2>
+      <p>Small changes in assumptions can move the answer. Home price appreciation is the largest driver on the buying side. A difference of a few percentage points per year compounds over the stay and changes the sale price substantially. Rent growth works the same way on the renting side. The return on invested money matters because it sets how much the down payment and closing costs would have grown if they had been invested.</p>
+      <p>The interest rate and loan term change the monthly payment and the balance still owed at sale. A 30-year term has a lower required payment, while a 15-year term pays down the balance faster. Property tax, insurance, and maintenance change the yearly cost of owning. None of these inputs is known in advance, so the calculator works best for exploring a range of outcomes rather than producing one exact number.</p>
+    </div>
+
+    <div class="card">
+      <h2>Running three scenarios</h2>
+      <p>A practical method is to run three scenarios with the same stay length:</p>
+      <ul>
+        <li><strong>Optimistic for buying:</strong> higher appreciation, lower rent growth, a higher return on invested money, and lower tax and maintenance percentages.</li>
+        <li><strong>Base:</strong> the default values, or the figures you expect after checking local data.</li>
+        <li><strong>Pessimistic for buying:</strong> lower appreciation, higher rent growth, a lower investment return, and higher tax and maintenance percentages.</li>
+      </ul>
+      <p>If the same option wins in all three scenarios, the result is less sensitive to the assumptions. If the winner changes, the choice depends on inputs that deserve a closer look, such as local rent levels, property tax rates, and expected upkeep. Write down the three results so you can compare them side by side.</p>
+    </div>
+
+    <div class="card">
+      <h2>What this calculator does not cover</h2>
+      <p>This calculator is intentionally simple. It does not model income tax deductions for mortgage interest or property tax, the tax treatment of a home sale, capital gains rules, private mortgage insurance, lender-specific fees, or a rate that changes over time. It uses one annual return for invested money and does not model market swings. Real home prices can move differently from the assumed appreciation, and a home may need major repairs that a flat percentage does not capture.</p>
+      <p>It also leaves out the value of living in a particular home, moving costs, job changes, and the flexibility a renter may have. Use the output as a starting point, and ask a tax professional or lender about your specific situation. For a broader view of what you can borrow, see <a href="/index.html">the main mortgage calculator</a>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Checklist before you decide</h2>
+      <ol>
+        <li>Estimate the stay length you realistically expect, not the most hopeful one.</li>
+        <li>Get a written loan estimate and use its rate, term, and closing costs.</li>
+        <li>Check local rent and property tax figures instead of relying on the defaults.</li>
+        <li>Estimate maintenance and insurance from an inspection or an insurance quote.</li>
+        <li>Run the optimistic, base, and pessimistic scenarios and compare the results.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Frequently asked questions</h2>
+      <p><strong>Is the lower net cost always the better choice?</strong> Not necessarily. It is the lower estimated cost under the model's assumptions. It does not measure comfort, stability, or the value of flexibility, and it does not account for taxes.</p>
+      <p><strong>Why are investment gains subtracted from the rent side?</strong> Money that is not tied up in a down payment and closing costs can earn a return. The model counts that growth as an offset to rent. The buying side already reflects equity at sale.</p>
+      <p><strong>What happens if my stay is longer than the loan term?</strong> Once the scheduled payments end, the model stops counting principal and interest, and the remaining balance is zero. Property tax, insurance, and maintenance continue to be counted for every year of the stay.</p>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3801472094935348" crossorigin="anonymous"></script>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3801472094935348" data-ad-slot="5345828347" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </main>
+
+  <footer>Figures are estimates for planning only. They exclude taxes, insurance, and lender fees. <a href="/amortization-schedule.html">Amortization</a> &middot; <a href="/rent-vs-buy-calculator.html">Rent vs Buy</a> &middot; <a href="/refinance-calculator.html">Refinance</a> &middot; <a href="/mortgage-glossary.html">Glossary</a> &middot; <a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy Policy</a></footer>
+
+  <script id="model">
+    function computeRentVsBuy(v) {
+      const price = v.price;
+      const downAmt = price * v.downPct / 100;
+      const P = price - downAmt;
+      const r = v.ratePct / 100 / 12;
+      const n = v.termYears * 12;
+      const M = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+      const appr = v.apprPct / 100;
+      const taxRate = v.taxPct / 100;
+      const maintRate = v.maintPct / 100;
+      const stay = v.stayYears;
+      const k = stay * 12;
+
+      let housing = 0;
+      let rent = 0;
+      for (let y = 1; y <= stay; y++) {
+        const value = price * Math.pow(1 + appr, y);
+        const piMonths = Math.max(0, Math.min(12, n - 12 * (y - 1)));
+        housing += piMonths * M + value * taxRate + v.insurance + value * maintRate;
+        rent += v.rent * 12 * Math.pow(1 + v.rentIncPct / 100, y - 1);
+      }
+
+      let balance;
+      if (k >= n) balance = 0;
+      else if (r === 0) balance = P - M * k;
+      else balance = P * Math.pow(1 + r, k) - M * (Math.pow(1 + r, k) - 1) / r;
+
+      const closing = price * v.closingPct / 100;
+      const saleValue = price * Math.pow(1 + appr, stay);
+      const equityAtSale = saleValue - saleValue * v.sellPct / 100 - balance;
+      const buyNet = Math.round(downAmt + closing + housing - equityAtSale);
+
+      const initial = downAmt + closing;
+      const gains = initial * (Math.pow(1 + v.retPct / 100, stay) - 1);
+      const rentNet = Math.round(rent - gains);
+
+      return { buyNet, rentNet, diff: Math.abs(buyNet - rentNet), cheaper: buyNet < rentNet ? 'buy' : buyNet > rentNet ? 'rent' : 'equal' };
+    }
+  </script>
+  <script>
+    (function () {
+      const form = document.getElementById('calc');
+      const out = document.getElementById('result');
+      const money = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      const num = id => parseFloat(document.getElementById(id).value);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const v = {
+          price: num('price'), downPct: num('down'), ratePct: num('rate'),
+          termYears: parseInt(document.getElementById('term').value, 10),
+          rent: num('rent'), rentIncPct: num('rentInc'), apprPct: num('appr'),
+          taxPct: num('tax'), insurance: num('ins'), maintPct: num('maint'),
+          closingPct: num('closing'), sellPct: num('sell'),
+          stayYears: Math.round(num('stay')), retPct: num('ret')
+        };
+        const valid = Object.values(v).every(x => Number.isFinite(x))
+          && v.price > 0 && v.downPct >= 0 && v.downPct < 100 && v.ratePct >= 0
+          && v.rent >= 0 && v.stayYears >= 1 && v.stayYears <= 60
+          && v.taxPct >= 0 && v.insurance >= 0 && v.maintPct >= 0
+          && v.closingPct >= 0 && v.sellPct >= 0;
+        if (!valid) {
+          out.innerHTML = '<p class="error">Please check the inputs. Price must be above zero, down payment below 100%, and the stay between 1 and 60 years.</p>';
+          return;
+        }
+        const res = computeRentVsBuy(v);
+        const verdict = res.cheaper === 'equal'
+          ? 'Buying and renting have the same estimated net cost.'
+          : (res.cheaper === 'buy' ? 'Buying' : 'Renting') + ' is estimated to cost less, by ' + money(res.diff) + ' over ' + v.stayYears + (v.stayYears === 1 ? ' year' : ' years') + '.';
+        out.innerHTML =
+          '<p><strong>Estimated net cost of buying:</strong> ' + money(res.buyNet) + '</p>' +
+          '<p><strong>Estimated net cost of renting:</strong> ' + money(res.rentNet) + '</p>' +
+          '<p><strong>' + verdict + '</strong></p>';
+      });
+    })();
+  </script>
+</body>
+</html>

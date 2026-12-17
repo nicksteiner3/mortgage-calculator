@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refinance Calculator: Break-Even Point and Monthly Savings</title>
+  <meta name="description" content="Compare your current mortgage with a refinance. See the new monthly payment, monthly savings, break-even point in months, and total interest over the life of each loan." />
+  <link rel="canonical" href="https://mortgagemathhelper.com/refinance-calculator.html" />
+  <style>
+    :root { --brand: #1a56db; --brand-dark: #1e3a8a; --ink: #1f2933; --muted: #5f6b76; --bg: #f0f5ff; --card: #ffffff; --soft: #e8f0fe; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.65; }
+    header { background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color: #fff; padding: 16px 24px; font-weight: 600; box-shadow: 0 2px 10px rgba(26,86,219,.25); }
+    header a { color: #fff; text-decoration: none; }
+    main { max-width: 760px; margin: 32px auto; padding: 0 20px; }
+    .card { background: var(--card); border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 24px; }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.35rem; margin: 0 0 12px; }
+    p { margin: 0 0 14px; color: var(--ink); }
+    .lede { font-size: 1.1rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e5e9e7; }
+    th { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.highlight td { font-weight: 600; color: var(--brand); }
+    .cta { display: inline-block; background: var(--brand); color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    footer { max-width: 760px; margin: 0 auto 40px; padding: 0 20px; font-size: .85rem; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-bottom: 18px; }
+    .form-grid label { display: flex; flex-direction: column; font-size: .9rem; color: var(--muted); gap: 4px; }
+    .form-grid input, .form-grid select { font: inherit; font-size: 1rem; padding: 10px; border: 1px solid #c9d3e0; border-radius: 8px; color: var(--ink); background: #fff; }
+    .btn { font: inherit; font-weight: 600; background: var(--brand); color: #fff; border: 0; padding: 12px 24px; border-radius: 8px; cursor: pointer; }
+    .btn:hover { background: var(--brand-dark); }
+    .error { color: #b42318; font-weight: 600; min-height: 1.5em; margin: 12px 0 0; }
+    .note { font-size: .9rem; color: var(--muted); }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3801472094935348" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <header><a href="/" style="color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="32" height="32" />Mortgage Calculator</a></header>
+  <main>
+    <div class="card">
+      <h1>Refinance Calculator: Break-Even Point and Monthly Savings</h1>
+      <p class="lede">Enter your current loan and the refinance offer. This tool shows the new payment, your monthly savings, how many months it takes for those savings to cover the closing costs, and how total interest compares.</p>
+    </div>
+
+    <div class="card">
+      <h2>Compare your current loan with a refinance</h2>
+      <div class="form-grid">
+        <label>Current loan balance ($)
+          <input id="balance" type="number" min="0" step="any" value="280000" />
+        </label>
+        <label>Current interest rate (%)
+          <input id="currentRate" type="number" min="0" step="any" value="7.0" />
+        </label>
+        <label>Years remaining on current loan
+          <input id="yearsRemaining" type="number" min="0" step="any" value="25" />
+        </label>
+        <label>New interest rate (%)
+          <input id="newRate" type="number" min="0" step="any" value="6.0" />
+        </label>
+        <label>New loan term (years)
+          <select id="newTerm">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30" selected>30</option>
+          </select>
+        </label>
+        <label>Closing costs for the refinance ($)
+          <input id="closingCosts" type="number" min="0" step="any" value="5000" />
+        </label>
+      </div>
+      <button class="btn" id="compareBtn" type="button">Compare</button>
+      <p class="error" id="error" role="alert"></p>
+    </div>
+
+    <div class="card" id="resultsCard">
+      <h2>Results</h2>
+      <table>
+        <thead><tr><th></th><th class="num">Current loan</th><th class="num">New loan</th></tr></thead>
+        <tbody>
+          <tr><td>Monthly principal and interest</td><td class="num" id="curPayment">-</td><td class="num" id="newPayment">-</td></tr>
+          <tr><td>Total interest remaining on current loan</td><td class="num" id="curInterest">-</td><td class="num">-</td></tr>
+          <tr><td>Total interest on new loan plus closing costs</td><td class="num">-</td><td class="num" id="newInterestPlusCosts">-</td></tr>
+        </tbody>
+      </table>
+      <table>
+        <tbody>
+          <tr class="highlight"><td>Monthly savings</td><td class="num" id="savings">-</td></tr>
+          <tr class="highlight"><td>Break-even point (months)</td><td class="num" id="breakEven">-</td></tr>
+          <tr class="highlight"><td>Difference over the life of the new loan (new interest plus closing costs, minus current remaining interest)</td><td class="num" id="lifeDiff">-</td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="summary"></p>
+    </div>
+
+    <div class="card">
+      <h2>What refinancing means</h2>
+      <p>Refinancing means replacing your existing mortgage with a new loan. The new lender pays off the old loan in full, and you then make payments on the new loan under its rate, term, and fees. Homeowners usually refinance to lower the interest rate, change the length of the loan, or both.</p>
+      <p>Because the old loan is paid off rather than adjusted, a refinance involves a new application, a new appraisal, and new closing costs. Those costs are the main reason the decision needs careful arithmetic rather than a quick look at the rate.</p>
+      <p>This page covers rate-and-term refinancing only. That means the new loan replaces the balance you already owe at a different rate, a different term, or both. It does not model cash-out refinancing, where the new loan is larger than the existing balance and you receive the difference in cash. Cash-out loans involve different questions about how the extra money is used and repaid.</p>
+    </div>
+
+    <div class="card">
+      <h2>The break-even point, with a worked example</h2>
+      <p>The break-even point is the number of months it takes for your monthly savings to repay the closing costs. The calculation is simple: divide the closing costs by the monthly savings, then round up to a whole month.</p>
+      <p>Using the default numbers in the calculator, the current loan has a $280,000 balance, a 7.0% rate, and 25 years left. Its principal and interest payment is about $1,978.98 per month. The new loan has the same balance, a 6.0% rate, and a 30-year term. Its payment is about $1,678.74 per month. The monthly savings are about $300.24.</p>
+      <p>With $5,000 in closing costs, the break-even point is $5,000 ÷ $300.24, or about 16.65 months, which rounds up to 17 months. If you keep the new loan for longer than 17 months, the lower payment has covered the refinance costs. If you sell or refinance again before then, you lose money on the transaction.</p>
+      <p>Break-even only measures when the costs are recovered. It does not tell you whether the refinance is the better deal over time, which is the next question.</p>
+    </div>
+
+    <div class="card">
+      <h2>Why a lower payment can still cost more interest</h2>
+      <p>The default example shows a trap that is easy to miss. The new payment is about $300 lower each month, but the new loan is 30 years long, and the current loan has only 25 years left. The refinance restarts the clock.</p>
+      <p>On the current loan, the remaining principal and interest over 25 years comes to about $313,695. On the new loan, the principal and interest over 30 years comes to about $324,347. Add the $5,000 in closing costs and the total is about $329,347. That is roughly $15,652 more than the current loan would cost in interest over its remaining life.</p>
+      <p>In other words, the smaller payment is partly bought by spreading the balance over five more years. Each payment is lower, but more months of interest are charged. The lower rate helps, but it does not fully offset the longer term in this example.</p>
+      <p>If you want the lower rate without adding years, you can choose a shorter new term. Try 20 or 25 years in the calculator to see how the payment and total interest change. A shorter term raises the monthly payment, so the savings shrink, and the break-even point becomes longer.</p>
+    </div>
+
+    <div class="card">
+      <h2>When refinancing usually makes sense</h2>
+      <p>Refinancing tends to make sense when the new rate is meaningfully lower than your current rate, you plan to stay in the home longer than the break-even point, and the total cost over the life of the new loan is acceptable. It can also make sense if you want to move from an adjustable rate to a fixed rate for stability, or if you want to shorten the term and can afford the payment.</p>
+      <p>It usually does not make sense when the savings are small compared with the closing costs, when you expect to move or sell before the break-even point, or when extending the term raises the total interest by more than the monthly savings are worth to you. Refinancing a loan that is already near payoff often adds years of interest rather than saving money.</p>
+      <p>Your credit, income, equity, and the rates lenders are offering at the time all affect the result. This page does not predict future rates. Use the numbers you are actually offered.</p>
+    </div>
+
+    <div class="card">
+      <h2>Costs that are typically part of a refinance</h2>
+      <p>Closing costs on a refinance are often similar in kind to those on a purchase, though the amounts vary. Common items include an appraisal to confirm the home's value, an origination or application fee charged by the lender, and a title search and title insurance to confirm ownership and protect the new lender's lien. Other items may include recording fees, credit report charges, flood certification, attorney or settlement fees, and prepaid items such as escrow deposits for taxes and insurance.</p>
+      <p>Some lenders offer a no-closing-cost refinance. In that case the costs are usually recovered through a higher interest rate or added to the loan balance. Both options change the break-even math, so compare them on the same basis as a standard offer. The calculator's default of $5,000 is only a placeholder. Replace it with the total from your own Loan Estimate.</p>
+    </div>
+
+    <div class="card">
+      <h2>How to compare Loan Estimates from two lenders</h2>
+      <p>Every lender that receives a complete application must provide a standardized Loan Estimate. Requesting quotes from more than one lender is the most reliable way to see what your refinance will actually cost.</p>
+      <ul>
+        <li><strong>Page 1, interest rate and monthly payment:</strong> Compare the rate, the principal and interest payment, and whether the rate is fixed or adjustable.</li>
+        <li><strong>Page 2, closing costs:</strong> Compare the totals under the sections for lender fees, third-party services, and prepaids. Use the total as the closing costs input.</li>
+        <li><strong>Points and credits:</strong> Check whether a lower rate comes from discount points you pay upfront, or whether a lender credit lowers your costs in exchange for a higher rate.</li>
+        <li><strong>Loan term and type:</strong> Make sure both estimates use the same term and loan type so the comparison is fair.</li>
+        <li><strong>Escrow and cash to close:</strong> Note whether taxes and insurance are escrowed and how much cash you would need at closing.</li>
+      </ul>
+      <p>Run the same balance, current rate, and remaining years through the calculator for each offer. The offer with the shorter break-even point and the smaller life-of-loan difference is usually the stronger choice, assuming you plan to keep the loan that long.</p>
+    </div>
+
+    <div class="card">
+      <h2>Refinance checklist</h2>
+      <ol>
+        <li>Gather your current mortgage statement to confirm the balance, rate, and remaining term.</li>
+        <li>Decide whether your goal is a lower payment, a shorter term, or a switch to a fixed rate.</li>
+        <li>Enter your current loan details and a realistic new rate in the calculator.</li>
+        <li>Request Loan Estimates from at least two lenders on the same loan type and term.</li>
+        <li>Enter each lender's total closing costs and compare the break-even points.</li>
+        <li>Confirm how long you expect to keep the home and loan.</li>
+        <li>Check the total interest difference over the life of each new loan.</li>
+        <li>Ask whether any part of the costs can be paid from the loan, and how that changes the balance.</li>
+        <li>Compare the Closing Disclosure with your Loan Estimate before you sign.</li>
+      </ol>
+      <p>For background on how these costs are usually grouped, see <a href="/mortgage-closing-costs.html">mortgage closing costs</a>. To see how a different payment schedule changes your balance over time, try the <a href="/amortization-schedule.html">amortization schedule</a>. For the basic terms used in this page, visit the <a href="/index.html">home page</a> to find the calculators.</p>
+    </div>
+
+    <div class="card">
+      <h2>Frequently asked questions</h2>
+      <p><strong>Is a lower monthly payment always a good reason to refinance?</strong> No. A lower payment can come from a longer term, which means more total interest. Compare the total interest on the new loan, including closing costs, with the interest you would pay on the current loan.</p>
+      <p><strong>How do I find my break-even point?</strong> Divide your total closing costs by your monthly savings, then round up. The calculator does this for you and shows "No break-even" if the new payment is not lower.</p>
+      <p><strong>Should I include the closing costs in the new loan balance?</strong> You can, but that raises the balance and the interest you pay. Including them changes the total cost, so run the numbers both ways before choosing.</p>
+      <p><strong>Does this calculator include taxes, insurance, or PMI?</strong> No. The results show only principal and interest. Your actual monthly payment may be higher once taxes, insurance, and mortgage insurance are added.</p>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3801472094935348" crossorigin="anonymous"></script>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3801472094935348" data-ad-slot="5345828347" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </main>
+
+  <footer>Figures are estimates for planning only. They exclude taxes, insurance, and lender fees. <a href="/amortization-schedule.html">Amortization</a> &middot; <a href="/rent-vs-buy-calculator.html">Rent vs Buy</a> &middot; <a href="/refinance-calculator.html">Refinance</a> &middot; <a href="/mortgage-glossary.html">Glossary</a> &middot; <a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy Policy</a></footer>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+
+      function monthlyPayment(principal, annualRatePct, months) {
+        var r = annualRatePct / 100 / 12;
+        if (r === 0) return principal / months;
+        return principal * r / (1 - Math.pow(1 + r, -months));
+      }
+
+      function money(x) {
+        return x.toLocaleString("en-US", { style: "currency", currency: "USD" });
+      }
+
+      function readNumber(id) {
+        var raw = $(id).value.trim();
+        return raw === "" ? NaN : Number(raw);
+      }
+
+      function compare() {
+        var balance = readNumber("balance");
+        var curRate = readNumber("currentRate");
+        var years = readNumber("yearsRemaining");
+        var newRate = readNumber("newRate");
+        var newTerm = Number($("newTerm").value);
+        var costs = readNumber("closingCosts");
+
+        var error = "";
+        if (!(balance > 0)) error = "Enter a loan balance greater than zero.";
+        else if (!(curRate >= 0)) error = "Enter a current interest rate of zero or more.";
+        else if (!(years > 0)) error = "Enter years remaining greater than zero.";
+        else if (!(newRate >= 0)) error = "Enter a new interest rate of zero or more.";
+        else if (!(newTerm > 0)) error = "Choose a new loan term.";
+        else if (!(costs >= 0)) error = "Enter closing costs of zero or more.";
+        $("error").textContent = error;
+        if (error) return;
+
+        var curMonths = Math.round(years * 12);
+        var newMonths = newTerm * 12;
+        var curPmt = monthlyPayment(balance, curRate, curMonths);
+        var newPmt = monthlyPayment(balance, newRate, newMonths);
+        var curInterest = curPmt * curMonths - balance;
+        var newInterest = newPmt * newMonths - balance;
+        var savings = curPmt - newPmt;
+        var newTotalCost = newInterest + costs;
+        var lifeDiff = newTotalCost - curInterest;
+
+        $("curPayment").textContent = money(curPmt);
+        $("newPayment").textContent = money(newPmt);
+        $("curInterest").textContent = money(curInterest);
+        $("newInterestPlusCosts").textContent = money(newTotalCost);
+        $("savings").textContent = money(savings);
+
+        if (savings <= 0) {
+          $("breakEven").textContent = "No break-even: new payment is not lower";
+        } else {
+          $("breakEven").textContent = Math.ceil(costs / savings) + " months";
+        }
+
+        $("lifeDiff").textContent = (lifeDiff >= 0 ? "" : "-") + money(Math.abs(lifeDiff));
+        $("summary").textContent = lifeDiff > 0
+          ? "Over the life of the new loan, you would pay about " + money(lifeDiff) + " more in interest and closing costs than the current loan's remaining interest."
+          : "Over the life of the new loan, you would pay about " + money(-lifeDiff) + " less in interest and closing costs than the current loan's remaining interest.";
+      }
+
+      $("compareBtn").addEventListener("click", compare);
+      compare();
+    })();
+  </script>
+</body>
+</html>

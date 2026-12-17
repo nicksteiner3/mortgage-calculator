@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mortgage Amortization Schedule Calculator (Year by Year)</title>
+  <meta name="description" content="Build a mortgage amortization schedule year by year or month by month. See how each payment splits between interest and principal, and how extra payments shorten the loan." />
+  <link rel="canonical" href="https://mortgagemathhelper.com/amortization-schedule.html" />
+  <style>
+    :root { --brand: #1a56db; --brand-dark: #1e3a8a; --ink: #1f2933; --muted: #5f6b76; --bg: #f0f5ff; --card: #ffffff; --soft: #e8f0fe; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.65; }
+    header { background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color: #fff; padding: 16px 24px; font-weight: 600; box-shadow: 0 2px 10px rgba(26,86,219,.25); }
+    header a { color: #fff; text-decoration: none; }
+    main { max-width: 760px; margin: 32px auto; padding: 0 20px; }
+    .card { background: var(--card); border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 24px; }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.35rem; margin: 0 0 12px; }
+    p { margin: 0 0 14px; color: var(--ink); }
+    .lede { font-size: 1.1rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e5e9e7; }
+    th { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.highlight td { font-weight: 600; color: var(--brand); }
+    .cta { display: inline-block; background: var(--brand); color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    footer { max-width: 760px; margin: 0 auto 40px; padding: 0 20px; font-size: .85rem; color: var(--muted); }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3801472094935348" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <header><a href="/" style="color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="32" height="32" />Mortgage Calculator</a></header>
+  <main>
+    <div class="card">
+      <h1>Mortgage Amortization Schedule Calculator</h1>
+      <p class="lede">Enter your loan details to see the monthly payment, total interest, and a year-by-year breakdown of how your balance falls. Open the full monthly schedule when you want every payment.</p>
+    </div>
+
+    <div class="card">
+      <h2>Amortization calculator</h2>
+      <style>
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-bottom: 16px; }
+        .form-grid label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 4px; }
+        .form-grid input, .form-grid select { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #c9d3e0; border-radius: 8px; font-family: inherit; }
+        .btn { background: var(--brand); color: #fff; border: 0; padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; font-family: inherit; }
+        .btn-secondary { background: var(--soft); color: var(--brand-dark); }
+        .error { color: #b42318; font-weight: 600; min-height: 1.4em; margin: 0 0 12px; }
+        .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+        .summary div { background: var(--soft); border-radius: 8px; padding: 12px; }
+        .summary span { display: block; font-size: .85rem; color: var(--muted); }
+        .summary strong { font-size: 1.15rem; color: var(--brand-dark); }
+        .scroll-box { max-height: 420px; overflow: auto; border: 1px solid #e5e9e7; border-radius: 8px; margin-top: 8px; }
+        .scroll-box table { margin: 0; }
+        .scroll-box th { position: sticky; top: 0; background: #fff; }
+      </style>
+      <div class="form-grid">
+        <div>
+          <label for="loan">Loan amount ($)</label>
+          <input id="loan" type="number" min="1" step="any" value="320000" />
+        </div>
+        <div>
+          <label for="rate">Annual interest rate (%)</label>
+          <input id="rate" type="number" min="0" max="100" step="any" value="6.5" />
+        </div>
+        <div>
+          <label for="term">Term (years)</label>
+          <select id="term">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25">25</option>
+            <option value="30" selected>30</option>
+          </select>
+        </div>
+        <div>
+          <label for="extra">Extra principal per month ($, optional)</label>
+          <input id="extra" type="number" min="0" step="any" value="0" />
+        </div>
+      </div>
+      <button id="calc" class="btn" type="button">Calculate</button>
+      <p id="error" class="error" role="alert"></p>
+
+      <div id="results" style="display:none">
+        <div class="summary">
+          <div><span>Monthly principal and interest</span><strong id="out-payment"></strong></div>
+          <div><span>Total interest</span><strong id="out-interest"></strong></div>
+          <div><span>Total paid</span><strong id="out-total"></strong></div>
+          <div id="payoff-box" style="display:none"><span>Payoff time with extra payments</span><strong id="out-payoff"></strong></div>
+          <div id="saved-box" style="display:none"><span>Interest saved vs. no extra payments</span><strong id="out-saved"></strong></div>
+        </div>
+
+        <h2>Year-by-year summary</h2>
+        <div class="scroll-box">
+          <table>
+            <thead><tr><th>Year</th><th class="num">Total paid</th><th class="num">Principal paid</th><th class="num">Interest paid</th><th class="num">Ending balance</th></tr></thead>
+            <tbody id="yearly-body"></tbody>
+          </table>
+        </div>
+
+        <p style="margin-top:16px"><button id="toggle-monthly" class="btn btn-secondary" type="button">Show full monthly schedule</button></p>
+        <div id="monthly-wrap" style="display:none">
+          <div class="scroll-box" style="max-height:360px">
+            <table>
+              <thead><tr><th>Month</th><th class="num">Payment</th><th class="num">Principal</th><th class="num">Interest</th><th class="num">Balance</th></tr></thead>
+              <tbody id="monthly-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What an amortization schedule is</h2>
+      <p>An amortization schedule is a table that lists every payment on a loan. For each payment it shows how much goes to interest, how much goes to principal, and what balance remains afterward. Because a fixed-rate mortgage has a set monthly payment, the schedule shows how that same amount gradually shifts from interest toward principal over time.</p>
+      <p>Lenders generate these tables for borrowers, and many people never look at them. Reviewing one can help you understand where your money goes, how much equity you are building, and what an extra payment actually does. This page builds the same kind of schedule from the loan amount, rate, and term you enter.</p>
+    </div>
+
+    <div class="card">
+      <h2>How each payment splits into interest and principal</h2>
+      <p>Each month, the lender charges interest on the balance you still owe. The interest is the balance multiplied by the annual rate divided by 12. Whatever is left of your payment after interest reduces the balance. That remainder is principal.</p>
+      <p>Take a $320,000 loan at 6.5% for 30 years. The fixed monthly principal and interest payment is $2,022.62. In month one, the balance is the full $320,000, so interest is $320,000 × 0.065 ÷ 12, which equals $1,733.33. Only the remaining $289.28 of the payment reduces the balance.</p>
+      <p>That split is why the first years of a mortgage feel slow. The payment amount does not change, but the portion going to interest shrinks a little each month as the balance falls. Early payments are mostly interest because the balance is at its highest.</p>
+    </div>
+
+    <div class="card">
+      <h2>Why early payments are mostly interest</h2>
+      <p>Interest is calculated on what you owe, not on what you have paid. In the first month, nearly 86% of the $2,022.62 payment is interest. Over the first full year on the example loan, the payments total $24,271.41, but only $3,576.72 goes to principal, while $20,694.69 is interest. The balance at the end of year one is $316,423.28.</p>
+      <p>The shift happens slowly. Near the end of a 30-year loan, almost the entire payment goes to principal, because very little interest is left to charge on a small balance. This pattern is the main reason a 30-year loan costs so much more in total interest than its monthly payment suggests.</p>
+    </div>
+
+    <div class="card">
+      <h2>How to read the year-by-year table</h2>
+      <p>Each row covers twelve months of payments. The Total paid column adds up every payment made in that year. Principal paid and Interest paid split that total, so the two columns always add back to Total paid. The Ending balance column shows what you still owe after the last payment of that year.</p>
+      <p>Look at the Interest paid column in the early rows. It is the largest part of your spending on the loan at the start. As the rows go down, that column shrinks and Principal paid grows. The Ending balance column falls more slowly at first and then faster, which is the amortization curve in table form.</p>
+      <p>The monthly schedule, which you can open below the yearly table, gives the same information for each payment. Use it when you want to check a specific month against your lender's statement.</p>
+    </div>
+
+    <div class="card">
+      <h2>How extra principal payments shorten the loan</h2>
+      <p>An extra principal payment goes straight to the balance rather than to interest. That lowers the balance sooner, so the next month's interest is smaller and more of your regular payment goes to principal. The effect compounds over the life of the loan.</p>
+      <p>As a computed example, take the same $320,000 loan at 6.5% for 30 years and add $200 per month of extra principal starting in month one. The regular payment stays at $2,022.62. With the extra $200, the loan is paid off in 281 months, which is about 23 years and 5 months. Total interest falls from $408,142.36 to $302,713.69, saving $105,428.67.</p>
+      <p>Extra payments only help if the lender applies them to principal. Confirm with your servicer how additional payments are credited, and whether there is a prepayment penalty on your loan. Enter any extra amount in the calculator above to see the effect on your own numbers.</p>
+    </div>
+
+    <div class="card">
+      <h2>How to use this schedule</h2>
+      <ul>
+        <li>Enter the loan amount, interest rate, and term from your loan estimate or closing disclosure.</li>
+        <li>Click Calculate to see the monthly principal and interest payment and the totals.</li>
+        <li>Read the year-by-year table to see how the balance falls over time.</li>
+        <li>Try a monthly extra principal amount to see how much time and interest it could save.</li>
+        <li>Open the full monthly schedule to compare individual payments against your lender's statements.</li>
+      </ul>
+      <p>Change one input at a time. That makes it easier to see which change, such as a shorter term or an extra payment, has the biggest effect.</p>
+    </div>
+
+    <div class="card">
+      <h2>Limits of this calculator</h2>
+      <p>This tool assumes a fixed interest rate for the full term, a constant monthly principal and interest payment, and no escrow for property tax or insurance. It also ignores lender fees, points, and PMI. Real loan payments often include those items, so your total monthly housing cost will be higher than the figure shown here.</p>
+      <p>The results are estimates for planning. Your lender's loan documents and periodic statements are the authoritative record of your balance, payments, and interest.</p>
+    </div>
+
+    <div class="card">
+      <h2>Frequently asked questions</h2>
+      <p><strong>Why does the balance fall so slowly in the first few years?</strong> Interest is charged on the full remaining balance, so most of each early payment covers interest. Principal grows as the balance shrinks.</p>
+      <p><strong>Does an extra payment reduce my required monthly payment?</strong> Usually not on a standard fixed-rate loan. The extra money reduces the balance and shortens the term, while the required payment stays the same unless you ask your lender to recast the loan.</p>
+      <p><strong>Why does the monthly schedule show a different final payment?</strong> Rounding to the cent and any extra payments can change the last payment slightly. The calculator stops when the balance reaches zero, so the final row may be a little different from the others.</p>
+    </div>
+
+    <div class="card">
+      <h2>Related tools and guides</h2>
+      <p>Use the <a href="/index.html">main mortgage calculator</a> to estimate a monthly payment for a new loan. To see how extra payments fit into your budget, read <a href="/extra-mortgage-payments.html">extra mortgage payments</a>. To compare loan lengths, see <a href="/15-vs-30-year-mortgage.html">15 vs 30 year mortgage</a>.</p>
+      <p><a class="cta" href="/index.html">Open the mortgage calculator</a></p>
+    </div>
+    <div class="card" style="text-align:center">
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3801472094935348" crossorigin="anonymous"></script>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3801472094935348" data-ad-slot="5345828347" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </main>
+
+  <footer>Figures are estimates for planning only. They exclude taxes, insurance, and lender fees. <a href="/amortization-schedule.html">Amortization</a> &middot; <a href="/rent-vs-buy-calculator.html">Rent vs Buy</a> &middot; <a href="/refinance-calculator.html">Refinance</a> &middot; <a href="/mortgage-glossary.html">Glossary</a> &middot; <a href="/about.html">About</a> &middot; <a href="/contact.html">Contact</a> &middot; <a href="/privacy.html">Privacy Policy</a></footer>
+
+  <script>
+    (function () {
+      var money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var fmt = function (n) { return money.format(n); };
+
+      function buildSchedule(P, annualRate, years, extra) {
+        var r = annualRate / 100 / 12;
+        var n = years * 12;
+        var M = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+        var bal = P, totalInterest = 0, totalPaid = 0, m = 0;
+        var monthly = [], yearly = [];
+        while (bal > 0.005 && m < 1200) {
+          m++;
+          var interest = bal * r;
+          var principal = Math.min(M - interest + extra, bal);
+          bal = Math.max(0, bal - principal);
+          var pay = interest + principal;
+          totalInterest += interest;
+          totalPaid += pay;
+          monthly.push({ m: m, pay: pay, principal: principal, interest: interest, balance: bal });
+          var y = Math.ceil(m / 12);
+          if (!yearly[y - 1]) yearly[y - 1] = { year: y, paid: 0, principal: 0, interest: 0, balance: 0 };
+          yearly[y - 1].paid += pay;
+          yearly[y - 1].principal += principal;
+          yearly[y - 1].interest += interest;
+          yearly[y - 1].balance = bal;
+        }
+        return { payment: M, totalInterest: totalInterest, totalPaid: totalPaid, months: m, monthly: monthly, yearly: yearly };
+      }
+
+      function showError(msg) {
+        $('error').textContent = msg;
+        $('results').style.display = 'none';
+      }
+
+      function $(id) { return document.getElementById(id); }
+
+      function calculate() {
+        var P = parseFloat($('loan').value);
+        var rate = parseFloat($('rate').value);
+        var years = parseInt($('term').value, 10);
+        var extra = parseFloat($('extra').value.trim() || '0');
+
+        if (!isFinite(P) || P <= 0) return showError('Enter a loan amount greater than 0.');
+        if (!isFinite(rate) || rate < 0 || rate > 100) return showError('Enter an interest rate between 0 and 100.');
+        if (![10, 15, 20, 25, 30].includes(years)) return showError('Choose a term of 10, 15, 20, 25, or 30 years.');
+        if (!isFinite(extra) || extra < 0) return showError('Extra principal must be 0 or more.');
+
+        $('error').textContent = '';
+        var s = buildSchedule(P, rate, years, extra);
+        var base = extra > 0 ? buildSchedule(P, rate, years, 0) : null;
+
+        $('out-payment').textContent = fmt(s.payment);
+        $('out-interest').textContent = fmt(s.totalInterest);
+        $('out-total').textContent = fmt(s.totalPaid);
+
+        $('payoff-box').style.display = extra > 0 ? '' : 'none';
+        $('saved-box').style.display = extra > 0 ? '' : 'none';
+        if (extra > 0) {
+          $('out-payoff').textContent = Math.floor(s.months / 12) + ' years ' + (s.months % 12) + ' months';
+          $('out-saved').textContent = fmt(base.totalInterest - s.totalInterest);
+        }
+
+        $('yearly-body').innerHTML = s.yearly.map(function (y) {
+          return '<tr><td>' + y.year + '</td><td class="num">' + fmt(y.paid) + '</td><td class="num">' +
+            fmt(y.principal) + '</td><td class="num">' + fmt(y.interest) + '</td><td class="num">' + fmt(y.balance) + '</td></tr>';
+        }).join('');
+
+        $('monthly-body').innerHTML = s.monthly.map(function (row) {
+          return '<tr><td>' + row.m + '</td><td class="num">' + fmt(row.pay) + '</td><td class="num">' +
+            fmt(row.principal) + '</td><td class="num">' + fmt(row.interest) + '</td><td class="num">' + fmt(row.balance) + '</td></tr>';
+        }).join('');
+
+        $('monthly-wrap').style.display = 'none';
+        $('toggle-monthly').textContent = 'Show full monthly schedule';
+        $('results').style.display = '';
+      }
+
+      $('calc').addEventListener('click', calculate);
+      $('toggle-monthly').addEventListener('click', function () {
+        var wrap = $('monthly-wrap');
+        var show = wrap.style.display === 'none';
+        wrap.style.display = show ? '' : 'none';
+        this.textContent = show ? 'Hide full monthly schedule' : 'Show full monthly schedule';
+      });
+    })();
+  </script>
+</body>
+</html>
